@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>另類咖啡廳 MP3 控制器</title>
+    <style>
+        body { background: #1a1a1a; color: #ABB7BD; font-family: monospace; display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        .control-group { border: 1px solid #EAC7C3; padding: 20px; margin: 10px; width: 400px; border-radius: 10px; }
+        h1 { color: #EAC7C3; letter-spacing: 2px; }
+        h3 { margin-top: 0; color: #D69AA0; }
+        input[type="range"] { width: 100%; cursor: crosshair; accent-color: #9D869E; }
+        button { background: #9D869E; border: none; padding: 10px; margin: 2px; cursor: pointer; font-weight: bold; color: white; border-radius: 4px; }
+        button:active { background: #EAC7C3; }
+        button.active { outline: 2px solid #D69AA0; background: #D69AA0; }
+        .status { font-size: 0.8em; color: #888; margin-top: 10px; }
+        .song-info { margin-bottom: 20px; font-style: italic; color: #D69AA0; }
+    </style>
+</head>
+<body>
+
+    <h1>Cafe MP3 Controller</h1>
+    <div class="song-info">Now Playing: Afternoon Jazz Bossa</div>
+
+    <audio id="myAudio" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"></audio>
+
+    <div class="control-group">
+        <h3>播放狀態 (連續控制)</h3>
+        <p>滑動至最右邊啟動午後音樂，最左邊靜止</p>
+        <input type="range" id="playStopSlider" min="0" max="100" value="0">
+        <div class="status" id="playStatus">目前狀態：暫停中 (Waiting...)</div>
+    </div>
+
+    <div class="control-group">
+        <h3>快進/倒退 (連續控制)</h3>
+        <p>推動滑塊來尋找旋律 (+/- 10秒)</p>
+        <input type="range" id="seekSlider" min="-1" max="1" step="0.01" value="0">
+        <div class="status">拉動量：<span id="seekVal">0</span> 秒</div>
+    </div>
+
+    <div class="control-group">
+        <h3>音量 (離散控制)</h3>
+        <button onclick="setVolume(0, this)">靜音</button>
+        <button onclick="setVolume(0.25, this)">25%</button>
+        <button onclick="setVolume(0.5, this)" id="defaultVol">50%</button>
+        <button onclick="setVolume(0.75, this)">75%</button>
+        <button onclick="setVolume(1, this)">100%</button>
+    </div>
+
+    <script>
+        const audio = document.getElementById('myAudio');
+        
+        // --- 播放/停止滑動控制 ---
+        const playStopSlider = document.getElementById('playStopSlider');
+        playStopSlider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            if (val > 90) {
+                audio.play();
+                document.getElementById('playStatus').innerText = "目前狀態：享受音樂中 (Cafe Mode)";
+                document.getElementById('playStatus').style.color = "#D69AA0";
+            } else if (val < 10) {
+                audio.pause();
+                document.getElementById('playStatus').innerText = "目前狀態：停止 (Quiet)";
+                document.getElementById('playStatus').style.color = "#888";
+            }
+        });
+
+        // --- 快進/倒退滑動控制 ---
+        const seekSlider = document.getElementById('seekSlider');
+        seekSlider.addEventListener('change', (e) => {
+            const multiplier = e.target.value; // -1 到 1
+            audio.currentTime += (multiplier * 10);
+            document.getElementById('seekVal').innerText = (multiplier * 10).toFixed(1);
+            
+            // 自動回彈至中心點
+            setTimeout(() => { e.target.value = 0; }, 200);
+        });
+
+        // --- 音量離散控制 ---
+        function setVolume(val, btn) {
+            audio.volume = val;
+            
+            // UI 反饋：移除所有按鈕的 active 樣式並加到當前按鈕
+            const btns = document.querySelectorAll('button');
+            btns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            console.log("Cafe Volume set to: " + val);
+        }
+
+        // 預設選中 50%
+        document.getElementById('defaultVol').classList.add('active');
+        audio.volume = 0.5;
+    </script>
+</body>
+</html>
